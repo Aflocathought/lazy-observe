@@ -1653,6 +1653,15 @@
       const boxes = Array.from(document.querySelectorAll('.mermaid-box[data-mermaid]'));
       if (boxes.length === 0 || appState.mermaidFailed) return;
 
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
+      const mermaidConfig = {
+        startOnLoad: false,
+        theme,
+        securityLevel: 'strict',
+        htmlLabels: false,
+        flowchart: { htmlLabels: false },
+      };
+
       if (!appState.mermaidApi) {
         try {
           const mod = await Promise.race([
@@ -1660,17 +1669,15 @@
             new Promise((_, reject) => setTimeout(() => reject(new Error('Mermaid load timeout')), 4000)),
           ]);
           const mermaid = mod.default || mod;
-          const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
-          mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+          mermaid.initialize(mermaidConfig);
           appState.mermaidApi = mermaid;
         } catch {
           appState.mermaidFailed = true;
           return;
         }
       } else {
-        const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
         try {
-          appState.mermaidApi.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+          appState.mermaidApi.initialize(mermaidConfig);
         } catch {}
       }
 

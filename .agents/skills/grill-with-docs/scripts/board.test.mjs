@@ -384,4 +384,19 @@ test('decision-board.html JavaScript parses cleanly and sanitizes XSS/SVG', () =
   assert.equal(/javascript:/i.test(cleanSvg), false);
   assert.ok(cleanSvg.includes('<circle cx="5" cy="5" r="4"'));
   assert.ok(cleanSvg.includes('xlink:href="https://example.com"'));
+
+  // Test Mermaid disables htmlLabels so labels render as SVG <text> instead of stripped <foreignObject>
+  assert.match(scriptCode, /htmlLabels:\s*false/);
+  assert.match(scriptCode, /flowchart:\s*\{\s*htmlLabels:\s*false\s*\}/);
+
+  // Test sanitizeSvg preserves SVG <text>/<tspan> labels while stripping <foreignObject>
+  const mermaidSvg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+      <g class="node"><rect width="120" height="40" /><text><tspan>节点文字</tspan></text></g>
+      <foreignObject width="100" height="30"><div>stripped</div></foreignObject>
+    </svg>
+  `;
+  const cleanMermaidSvg = sandbox.sanitizeSvg(mermaidSvg);
+  assert.ok(cleanMermaidSvg.includes('<text><tspan>节点文字</tspan></text>'));
+  assert.equal(/<foreignObject/i.test(cleanMermaidSvg), false);
 });
