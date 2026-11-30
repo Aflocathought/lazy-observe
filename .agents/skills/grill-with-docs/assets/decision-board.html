@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grill with Docs · 决策对比板</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-2: #f1f4f8;
+      --surface-3: #e8edf4;
+      --text: #141923;
+      --text-muted: #57606a;
+      --text-subtle: #768390;
+      --border: #d8dee6;
+      --border-strong: #bfc8d4;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #1d4ed8;
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.11);
+      --code-bg: #f3f5f8;
+      --diff-add-bg: rgba(22, 163, 74, 0.13);
+      --diff-del-bg: rgba(220, 38, 38, 0.12);
+      --diff-hunk-bg: rgba(37, 99, 235, 0.1);
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 6px 20px rgba(16, 24, 40, 0.08);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #151b23;
+      --surface-2: #1c2430;
+      --surface-3: #242e3d;
+      --text: #e6edf3;
+      --text-muted: #9da7b3;
+      --text-subtle: #768390;
+      --border: #2a3441;
+      --border-strong: #3b4758;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-text: #7cb3ff;
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --code-bg: #0f141b;
+      --diff-add-bg: rgba(46, 160, 67, 0.18);
+      --diff-del-bg: rgba(248, 81, 73, 0.18);
+      --diff-hunk-bg: rgba(56, 139, 253, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 42vw;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-neutral { background: var(--surface-2); border-color: var(--border); color: var(--text-muted); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(59, 130, 246, 0.25); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .sse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .sse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-subtle);
+    }
+    .sse-dot.connected { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+    .sse-dot.reconnecting { background: var(--amber); }
+    .sse-dot.offline { background: var(--red); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--accent); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-ghost { border-color: transparent; background: transparent; }
+
+    /* Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: calc(100vh - 54px);
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      position: sticky;
+      top: 54px;
+      height: calc(100vh - 54px);
+      overflow-y: auto;
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin: 8px 8px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .nav-dot.one-way { background: var(--amber); }
+    .nav-dot.two-way { background: var(--teal); }
+    .nav-dot.neutral { background: var(--purple); }
+
+    .nav-meta { min-width: 0; flex: 1; }
+    .nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-title {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .nav-check { color: var(--green); font-weight: 700; }
+
+    .sidebar-history {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 12px;
+    }
+
+    .main {
+      padding: 20px 26px 64px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Banners */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .banner-success { background: var(--green-soft); border-color: rgba(22, 163, 74, 0.35); }
+    .banner-warn { background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.35); }
+    .banner-conflict { background: var(--red-soft); border-color: rgba(220, 38, 38, 0.35); }
+    .banner-readonly { background: var(--surface-2); border-color: var(--border-strong); }
+
+    .round-header {
+      margin-bottom: 18px;
+    }
+    .round-header h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .round-subtitle {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Question Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .q-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-id {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .q-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .q-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .principles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .principle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .principle-chip.conflicts {
+      background: var(--red-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+    .principle-chip.supports {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.25);
+    }
+
+    .context-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .context-box p { margin: 0 0 8px; }
+    .context-box p:last-child { margin-bottom: 0; }
+    .context-box ul { margin: 6px 0 6px 18px; padding: 0; }
+    .context-box code {
+      background: var(--surface-3);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    /* Comparison Deck */
+    .deck-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      padding: 5px 11px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .panel.before-panel {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+    .panel.selected-panel {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .panel-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .opt-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .opt-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    /* Visual Diagram & Diff Blocks */
+    .visual-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .visual-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--text-subtle);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .mermaid-box, .svg-box {
+      padding: 12px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 80px;
+      cursor: zoom-in;
+    }
+    .mermaid-box svg, .svg-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .mermaid-fallback {
+      margin: 0;
+      width: 100%;
+      text-align: left;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-muted);
+    }
+
+    .code-pre {
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .diff-line {
+      display: block;
+      padding: 0 6px;
+      margin: 0 -6px;
+      border-radius: 3px;
+    }
+    .diff-add { background: var(--diff-add-bg); color: var(--green); }
+    .diff-del { background: var(--diff-del-bg); color: var(--red); }
+    .diff-hunk { background: var(--diff-hunk-bg); color: var(--accent-text); }
+
+    .changes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .change-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12.5px;
+    }
+    .change-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .change-add { background: var(--green-soft); color: var(--green); }
+    .change-modify { background: var(--amber-soft); color: var(--amber); }
+    .change-remove { background: var(--red-soft); color: var(--red); }
+
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mini-list-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .mini-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+    }
+    .mini-list li { margin-bottom: 3px; }
+
+    .tradeoff-note {
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+    }
+
+    .areas-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .area-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Comparison Matrix */
+    .matrix-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.matrix th, table.matrix td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    table.matrix th:last-child, table.matrix td:last-child { border-right: none; }
+    table.matrix tr:last-child td { border-bottom: none; }
+    table.matrix th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Decision Controls */
+    .decision-bar {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .radio-card.checked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .radio-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .textarea { resize: vertical; min-height: 66px; }
+
+    .learning-hint {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+    }
+
+    /* Auto Resolved & Review Cards */
+    .auto-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .auto-item.overridden {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .review-card.unchecked { opacity: 0.65; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .diff-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    /* Lightbox Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 94vw;
+      max-height: 90vh;
+      width: 1040px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-body {
+      padding: 20px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .modal-body svg { max-width: 100%; height: auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    details.as-is-collapse {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+      padding: 8px 12px;
+    }
+    details.as-is-collapse summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .split-grid, .pros-cons, .diff-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-title" id="headerTitle">Grill with Docs</span>
+      <span class="badge badge-accent" id="screenBadge">加载中</span>
+      <span class="sse-pill" id="sseStatus"><span class="sse-dot" id="sseDot"></span><span id="sseLabel">连接中</span></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" id="btnTheme" type="button" title="切换浅色/深色主题">切换主题</button>
+      <button class="btn btn-sm" id="btnAcceptAll" type="button" style="display:none">全部采纳推荐</button>
+      <button class="btn btn-sm" id="btnCopyMd" type="button">复制 Markdown 摘要</button>
+      <button class="btn btn-primary" id="btnSubmit" type="button">提交决策</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-section-title" id="sidebarSectionLabel">决策清单</div>
+        <div class="nav-list" id="navList"></div>
+      </div>
+      <div class="sidebar-history" id="historySection" style="display:none">
+        <div class="sidebar-section-title">历史轮次</div>
+        <div class="nav-list" id="historyList"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="statusBanners"></div>
+      <div id="mainContent"></div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="panel-head">
+        <span class="panel-title" id="lightboxTitle">图表放大查看</span>
+        <button class="btn btn-sm" id="btnCloseModal" type="button">关闭 (Esc)</button>
+      </div>
+      <div class="modal-body" id="lightboxBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * Escape plain text safely before embedding into HTML markup.
+     */
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Sanitize inline SVG markup by stripping active tags, event handlers, and unsafe URIs.
+     */
+    function sanitizeSvg(rawSvg) {
+      if (typeof rawSvg !== 'string') return '';
+      let clean = rawSvg.trim();
+      const forbiddenTags = ['script', 'iframe', 'foreignobject', 'object', 'embed'];
+      for (const tag of forbiddenTags) {
+        const pairRe = new RegExp('<' + tag + '\\b[^>]*>[\\s\\S]*?<\\/' + tag + '>', 'gi');
+        const selfRe = new RegExp('<' + tag + '\\b[^>]*\\/?>', 'gi');
+        clean = clean.replace(pairRe, '').replace(selfRe, '');
+      }
+      clean = clean.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+      clean = clean.replace(/\s(xlink:href|href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (full, attr, q1, q2, q3) => {
+        const val = (q1 !== undefined ? q1 : q2 !== undefined ? q2 : q3 || '').replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+        if (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html')) {
+          return '';
+        }
+        return full;
+      });
+      const svgStart = clean.search(/<svg\b/i);
+      if (svgStart === -1) return '';
+      return clean.slice(svgStart);
+    }
+
+    function renderMarkdownLite(text) {
+      if (!text) return '';
+      const escaped = escapeHtml(text);
+      const lines = escaped.split(/\r?\n/);
+      const out = [];
+      let inList = false;
+
+      function formatInline(s) {
+        return s
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      }
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+          if (!inList) {
+            out.push('<ul>');
+            inList = true;
+          }
+          out.push('<li>' + formatInline(trimmed.slice(2)) + '</li>');
+        } else {
+          if (inList) {
+            out.push('</ul>');
+            inList = false;
+          }
+          if (trimmed.length > 0) {
+            out.push('<p>' + formatInline(trimmed) + '</p>');
+          }
+        }
+      }
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+
+    function renderCodeOrDiffHtml(content, typeOrLang) {
+      const text = String(content == null ? '' : content);
+      if (typeOrLang === 'diff') {
+        const lines = text.split(/\r?\n/).map((line) => {
+          const esc = escapeHtml(line);
+          if (line.startsWith('+') && !line.startsWith('+++')) {
+            return '<span class="diff-line diff-add">' + esc + '</span>';
+          }
+          if (line.startsWith('-') && !line.startsWith('---')) {
+            return '<span class="diff-line diff-del">' + esc + '</span>';
+          }
+          if (line.startsWith('@@') || line.startsWith('+++') || line.startsWith('---')) {
+            return '<span class="diff-line diff-hunk">' + esc + '</span>';
+          }
+          return '<span class="diff-line">' + esc + '</span>';
+        });
+        return '<pre class="code-pre"><code>' + lines.join('\n') + '</code></pre>';
+      }
+      return '<pre class="code-pre"><code>' + escapeHtml(text) + '</code></pre>';
+    }
+
+    const appState = {
+      session: null,
+      activeScreenId: null,
+      activeNavKey: null,
+      deckModeByQ: {},
+      activeOptByQ: {},
+      draftsByScreen: {},
+      mermaidApi: null,
+      mermaidFailed: false,
+      mermaidSeq: 0,
+      toastTimer: null,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (appState.toastTimer) clearTimeout(appState.toastTimer);
+      appState.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      if (theme === 'dark' || theme === 'light') {
+        root.setAttribute('data-theme', theme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      }
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('gwd_theme'); } catch {}
+      applyTheme(saved);
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('gwd_theme', next); } catch {}
+        renderMain();
+      });
+    }
+
+    function draftStorageKey(screenId) {
+      const sid = appState.session?.sessionId || 'default';
+      return 'gwd_draft_' + sid + '_' + screenId;
+    }
+
+    function buildDefaultDraft(screen, existingResponse) {
+      if (screen.kind === 'round') {
+        const answers = {};
+        for (const q of screen.questions || []) {
+          const prev = existingResponse?.answers?.find((a) => a.questionId === q.id);
+          if (prev) {
+            answers[q.id] = {
+              choiceId: prev.choiceId || '',
+              isCustom: Boolean(prev.isCustom),
+              customText: prev.customText || '',
+              note: prev.note || '',
+            };
+          } else {
+            const rec = (q.options || []).find((o) => o.recommended);
+            answers[q.id] = {
+              choiceId: q.mode === 'fast-track' && rec ? rec.id : '',
+              isCustom: false,
+              customText: '',
+              note: '',
+            };
+          }
+        }
+        const autoOverrides = {};
+        for (const item of screen.autoResolved || []) {
+          const prev = existingResponse?.autoResolvedOverrides?.find((a) => a.id === item.id);
+          autoOverrides[item.id] = {
+            overridden: Boolean(prev?.overridden),
+            overrideDecision: prev?.overrideDecision || '',
+            note: prev?.note || '',
+          };
+        }
+        return {
+          answers,
+          autoOverrides,
+          generalNote: existingResponse?.generalNote || '',
+          editingSubmitted: false,
+        };
+      }
+
+      const principles = {};
+      for (const p of screen.principles || []) {
+        const prev = existingResponse?.principles?.find((x) => x.id === p.id);
+        principles[p.id] = {
+          accepted: prev ? Boolean(prev.accepted) : p.defaultChecked !== false,
+          status: prev?.status || p.suggestedStatus || 'hypothesis',
+          title: prev?.title ?? p.title ?? '',
+          domain: prev?.domain ?? p.domain ?? '',
+          when: prev?.when ?? p.when ?? '',
+          rule: prev?.rule ?? p.rule ?? '',
+          tradeoff: prev?.tradeoff ?? p.tradeoff ?? '',
+          unless: prev?.unless ?? p.unless ?? '',
+        };
+      }
+      const adrs = {};
+      for (const a of screen.adrs || []) {
+        const prev = existingResponse?.adrs?.find((x) => x.filename === a.filename);
+        adrs[a.filename] = {
+          accepted: prev ? Boolean(prev.accepted) : a.defaultChecked !== false,
+          content: prev?.content ?? a.content ?? '',
+        };
+      }
+      return {
+        principles,
+        adrs,
+        generalNote: existingResponse?.generalNote || '',
+        editingSubmitted: false,
+      };
+    }
+
+    function getDraft(screen) {
+      if (appState.draftsByScreen[screen.id]) {
+        return appState.draftsByScreen[screen.id];
+      }
+      const existingResponse = appState.session?.responses?.[screen.id] || null;
+      let draft = buildDefaultDraft(screen, existingResponse);
+      if (!existingResponse) {
+        try {
+          const saved = localStorage.getItem(draftStorageKey(screen.id));
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === 'object') {
+              draft = { ...draft, ...parsed };
+            }
+          }
+        } catch {}
+      }
+      appState.draftsByScreen[screen.id] = draft;
+      return draft;
+    }
+
+    function saveDraft(screen) {
+      const draft = appState.draftsByScreen[screen.id];
+      if (!draft) return;
+      try {
+        localStorage.setItem(draftStorageKey(screen.id), JSON.stringify(draft));
+      } catch {}
+    }
+
+    function getActiveScreen() {
+      const screens = appState.session?.screens || [];
+      return screens.find((s) => s.id === appState.activeScreenId) || appState.session?.current || screens[screens.length - 1] || null;
+    }
+
+    function isReadOnly(screen) {
+      if (!screen) return true;
+      if (screen.id !== appState.session?.currentId) return true;
+      const submitted = Boolean(appState.session?.responses?.[screen.id]);
+      const draft = getDraft(screen);
+      return submitted && !draft.editingSubmitted;
+    }
+
+    function renderVisualBlock(visual, labelPrefix) {
+      if (!visual || !visual.content) return '';
+      const type = visual.type || visual.language || 'code';
+      const title = escapeHtml((labelPrefix ? labelPrefix + ' · ' : '') + type.toUpperCase());
+
+      if (type === 'mermaid') {
+        const encoded = encodeURIComponent(visual.content);
+        return (
+          '<div class="visual-box">' +
+            '<div class="visual-bar"><span>' + title + '</span><span>点击图表可放大</span></div>' +
+            '<div class="mermaid-box" data-zoom-title="' + title + '" data-mermaid="' + encoded + '">' +
+              '<pre class="mermaid-fallback">' + escapeHtml(visual.content) + '</pre>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      if (type === 'svg') {
+        const cleanSvg = sanitizeSvg(visual.content);
+        return (
+          '<div class="visual-box">' +
+            '<div class="visual-bar"><span>' + title + '</span><span>点击图表可放大</span></div>' +
+            '<div class="svg-box" data-zoom-title="' + title + '">' +
+              (cleanSvg || '<pre class="mermaid-fallback">无效 SVG 内容</pre>') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      return (
+        '<div class="visual-box">' +
+          '<div class="visual-bar"><span>' + title + '</span><span></span></div>' +
+          renderCodeOrDiffHtml(visual.content, type) +
+        '</div>'
+      );
+    }
+
+    function renderBeforeCard(before) {
+      if (!before) return '';
+      const pains = (before.painPoints || []).map((p) => '<li>' + escapeHtml(p) + '</li>').join('');
+      return (
+        '<div class="panel before-panel">' +
+          '<div class="panel-head">' +
+            '<span class="panel-title">' + escapeHtml(before.title || '改动前 (As-Is)') + '</span>' +
+            '<span class="badge badge-neutral">现状基准</span>' +
+          '</div>' +
+          '<div class="panel-body">' +
+            (before.summary ? '<div class="context-box" style="margin-bottom:0;background:var(--surface)">' + renderMarkdownLite(before.summary) + '</div>' : '') +
+            (before.diagram ? renderVisualBlock(before.diagram, '改动前') : '') +
+            (before.code ? renderVisualBlock({ type: before.code.language || 'code', content: before.code.content }, '现状代码') : '') +
+            (pains ? '<div><div class="mini-list-title">当前痛点 / 局限</div><ul class="mini-list">' + pains + '</ul></div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderOptionCard(q, opt, selectedChoiceId) {
+      const isSelected = selectedChoiceId === opt.id;
+      const changes = (opt.changesFromBefore || []).map((c) => {
+        const cls = c.type === 'add' ? 'change-add' : c.type === 'remove' ? 'change-remove' : 'change-modify';
+        const tag = c.type === 'add' ? '+ 新增' : c.type === 'remove' ? '- 移除' : '~ 修改';
+        return '<li class="change-item"><span class="change-tag ' + cls + '">' + tag + '</span><span>' + escapeHtml(c.text) + '</span></li>';
+      }).join('');
+
+      const pros = (opt.pros || []).map((x) => '<li>' + escapeHtml(x) + '</li>').join('');
+      const cons = (opt.cons || []).map((x) => '<li>' + escapeHtml(x) + '</li>').join('');
+      const areas = (opt.affectedAreas || []).map((x) => '<span class="area-chip">' + escapeHtml(x) + '</span>').join('');
+
+      return (
+        '<div class="panel ' + (isSelected ? 'selected-panel' : '') + '">' +
+          '<div class="panel-head">' +
+            '<span class="panel-title">' + escapeHtml(opt.label) + '</span>' +
+            '<div class="q-pills">' +
+              (opt.recommended ? '<span class="badge badge-green">推荐</span>' : '') +
+              (isSelected ? '<span class="badge badge-accent">已选</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="panel-body">' +
+            (opt.summary ? '<div>' + renderMarkdownLite(opt.summary) + '</div>' : '') +
+            (opt.diagram ? renderVisualBlock(opt.diagram, '方案 ' + opt.id) : '') +
+            (opt.code ? renderVisualBlock({ type: opt.code.language || 'diff', content: opt.code.content }, '代码差异') : '') +
+            (changes ? '<div><div class="mini-list-title">相对改动前的变化</div><ul class="changes-list">' + changes + '</ul></div>' : '') +
+            ((pros || cons) ? (
+              '<div class="pros-cons">' +
+                '<div><div class="mini-list-title">优势 (Pros)</div><ul class="mini-list">' + (pros || '<li style="color:var(--text-subtle)">无</li>') + '</ul></div>' +
+                '<div><div class="mini-list-title">代价 / 风险 (Cons)</div><ul class="mini-list">' + (cons || '<li style="color:var(--text-subtle)">无</li>') + '</ul></div>' +
+              '</div>'
+            ) : '') +
+            (opt.tradeoff ? '<div class="tradeoff-note"><strong>核心取舍：</strong>' + escapeHtml(opt.tradeoff) + '</div>' : '') +
+            (areas ? '<div><div class="mini-list-title">影响范围</div><div class="areas-row">' + areas + '</div></div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderComparisonMatrix(matrix) {
+      if (!matrix || !Array.isArray(matrix.columns) || !Array.isArray(matrix.rows)) return '';
+      const ths = matrix.columns.map((c) => '<th>' + escapeHtml(c) + '</th>').join('');
+      const trs = matrix.rows.map((row) => '<tr>' + row.map((cell) => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('');
+      return (
+        '<div class="matrix-wrap">' +
+          '<table class="matrix"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>' +
+        '</div>'
+      );
+    }
+
+    function renderRoundQuestion(screen, q, draft, readonly) {
+      const answer = draft.answers[q.id] || { choiceId: '', isCustom: false, customText: '', note: '' };
+      const revBadge = q.reversibility === 'two-way'
+        ? '<span class="badge badge-teal">双向门 · 易逆</span>'
+        : '<span class="badge badge-amber">单向门 · 难逆</span>';
+      const modeBadge = q.mode === 'fast-track'
+        ? '<span class="badge badge-accent">快速确认</span>'
+        : q.mode === 'conflict'
+          ? '<span class="badge badge-red">原则冲突</span>'
+          : '<span class="badge badge-neutral">完整对比</span>';
+
+      const principleChips = (q.matchedPrinciples || []).map((p) => {
+        const cls = p.alignment === 'conflicts' ? 'conflicts' : p.alignment === 'supports' ? 'supports' : '';
+        return (
+          '<span class="principle-chip ' + cls + '" title="' + escapeHtml(p.note || '') + '">' +
+            '<strong>' + escapeHtml(p.id) + '</strong>' +
+            '<span class="badge badge-neutral">' + escapeHtml(p.status || 'validated') + '</span>' +
+            '<span>' + escapeHtml(p.title) + '</span>' +
+            (p.note ? '<span style="color:var(--text-muted)">· ' + escapeHtml(p.note) + '</span>' : '') +
+          '</span>'
+        );
+      }).join('');
+
+      const hasBefore = Boolean(q.before);
+      const defaultDeck = hasBefore ? 'split' : 'grid';
+      const deckMode = appState.deckModeByQ[q.id] || defaultDeck;
+      const defaultOptId = (q.options.find((o) => o.recommended) || q.options[0]).id;
+      const activeOptId = appState.activeOptByQ[q.id] || answer.choiceId || defaultOptId;
+      const activeOpt = q.options.find((o) => o.id === activeOptId) || q.options[0];
+
+      let deckHtml = '';
+      if (hasBefore) {
+        deckHtml += (
+          '<div class="deck-toolbar">' +
+            '<div class="segmented">' +
+              '<button type="button" class="seg-btn ' + (deckMode === 'split' ? 'active' : '') + '" data-deck-q="' + escapeHtml(q.id) + '" data-deck-mode="split">改动前 vs 方案对比</button>' +
+              '<button type="button" class="seg-btn ' + (deckMode === 'grid' ? 'active' : '') + '" data-deck-q="' + escapeHtml(q.id) + '" data-deck-mode="grid">并排对比所有方案</button>' +
+            '</div>' +
+          '</div>'
+        );
+        if (deckMode === 'split') {
+          const optTabs = q.options.map((o) => (
+            '<button type="button" class="opt-tab ' + (o.id === activeOpt.id ? 'active' : '') + '" data-opt-q="' + escapeHtml(q.id) + '" data-opt-id="' + escapeHtml(o.id) + '">' +
+              '<span>' + escapeHtml(o.id) + '</span>' +
+              (o.recommended ? '<span class="badge badge-green">推荐</span>' : '') +
+            '</button>'
+          )).join('');
+          deckHtml += (
+            '<div class="split-grid">' +
+              renderBeforeCard(q.before) +
+              '<div>' +
+                '<div class="option-tabs">' + optTabs + '</div>' +
+                renderOptionCard(q, activeOpt, answer.isCustom ? '' : answer.choiceId) +
+              '</div>' +
+            '</div>'
+          );
+        } else {
+          deckHtml += (
+            '<details class="as-is-collapse"><summary>展开查看：' + escapeHtml(q.before.title || '改动前 (As-Is)') + '</summary><div style="margin-top:10px">' +
+              renderBeforeCard(q.before) +
+            '</div></details>' +
+            '<div class="options-grid">' + q.options.map((o) => renderOptionCard(q, o, answer.isCustom ? '' : answer.choiceId)).join('') + '</div>'
+          );
+        }
+      } else {
+        deckHtml += (
+          '<div class="deck-toolbar">' +
+            '<div class="segmented">' +
+              '<button type="button" class="seg-btn ' + (deckMode === 'grid' ? 'active' : '') + '" data-deck-q="' + escapeHtml(q.id) + '" data-deck-mode="grid">并排对比方案</button>' +
+              '<button type="button" class="seg-btn ' + (deckMode === 'focus' ? 'active' : '') + '" data-deck-q="' + escapeHtml(q.id) + '" data-deck-mode="focus">逐项聚焦查看</button>' +
+            '</div>' +
+          '</div>'
+        );
+        if (deckMode === 'focus') {
+          const optTabs = q.options.map((o) => (
+            '<button type="button" class="opt-tab ' + (o.id === activeOpt.id ? 'active' : '') + '" data-opt-q="' + escapeHtml(q.id) + '" data-opt-id="' + escapeHtml(o.id) + '">' +
+              '<span>' + escapeHtml(o.label) + '</span>' +
+              (o.recommended ? '<span class="badge badge-green">推荐</span>' : '') +
+            '</button>'
+          )).join('');
+          deckHtml += '<div class="option-tabs">' + optTabs + '</div>' + renderOptionCard(q, activeOpt, answer.isCustom ? '' : answer.choiceId);
+        } else {
+          deckHtml += '<div class="options-grid">' + q.options.map((o) => renderOptionCard(q, o, answer.isCustom ? '' : answer.choiceId)).join('') + '</div>';
+        }
+      }
+
+      const recOpt = q.options.find((o) => o.recommended);
+      const divergedFromRec = Boolean((answer.isCustom) || (recOpt && answer.choiceId && answer.choiceId !== recOpt.id));
+
+      const radios = q.options.map((o) => {
+        const checked = !answer.isCustom && answer.choiceId === o.id;
+        return (
+          '<label class="radio-card ' + (checked ? 'checked' : '') + '">' +
+            '<input type="radio" name="choice-' + escapeHtml(q.id) + '" value="' + escapeHtml(o.id) + '" data-q-choice="' + escapeHtml(q.id) + '" ' + (checked ? 'checked' : '') + ' ' + (readonly ? 'disabled' : '') + ' />' +
+            '<div>' +
+              '<div style="font-weight:600">' + escapeHtml(o.label) + (o.recommended ? ' <span class="badge badge-green">推荐</span>' : '') + '</div>' +
+            '</div>' +
+          '</label>'
+        );
+      }).join('') +
+        '<label class="radio-card ' + (answer.isCustom ? 'checked' : '') + '">' +
+          '<input type="radio" name="choice-' + escapeHtml(q.id) + '" value="__custom__" data-q-choice="' + escapeHtml(q.id) + '" ' + (answer.isCustom ? 'checked' : '') + ' ' + (readonly ? 'disabled' : '') + ' />' +
+          '<div><div style="font-weight:600">自定义 / 混合方案</div><div style="font-size:12px;color:var(--text-muted)">例如：选 B 但沿用 A 的某部分设计</div></div>' +
+        '</label>';
+
+      return (
+        '<section class="card" id="section-' + escapeHtml(q.id) + '">' +
+          '<div class="q-header">' +
+            '<div class="q-title-wrap"><span class="q-id">' + escapeHtml(q.id) + '</span><h2 class="q-title">' + escapeHtml(q.title) + '</h2></div>' +
+            '<div class="q-pills">' + revBadge + modeBadge + '</div>' +
+          '</div>' +
+          (principleChips ? '<div class="principles-row">' + principleChips + '</div>' : '') +
+          (q.principleConflict ? '<div class="banner banner-conflict" style="margin-bottom:12px"><div><strong>原则冲突提示：</strong>' + escapeHtml(q.principleConflict) + '</div></div>' : '') +
+          (q.context ? '<div class="context-box">' + renderMarkdownLite(q.context) + '</div>' : '') +
+          deckHtml +
+          renderComparisonMatrix(q.comparisonMatrix) +
+          '<div class="decision-bar">' +
+            '<div class="mini-list-title">你的决定</div>' +
+            '<div class="radio-grid">' + radios + '</div>' +
+            (answer.isCustom ? (
+              '<div><label class="field-label">自定义 / 混合方案说明</label>' +
+              '<textarea class="textarea" data-q-custom="' + escapeHtml(q.id) + '" placeholder="写明你的具体取舍或组合方式..." ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(answer.customText) + '</textarea></div>'
+            ) : '') +
+            (divergedFromRec ? (
+              '<div class="learning-hint">💡 你选择了与推荐不同的方向。欢迎在下方简述<strong>原因或适用边界</strong>，Agent 会据此提炼/修正项目决策原则，未来更少再问同类问题。</div>'
+            ) : '') +
+            '<div><label class="field-label">决策理由 / 补充约束（可选，将用于提炼项目决策逻辑）</label>' +
+              '<textarea class="textarea" data-q-note="' + escapeHtml(q.id) + '" placeholder="例如：仅针对当前低并发内部接口允许简单轮询；若对外开放则必须改用事件驱动" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(answer.note) + '</textarea>' +
+            '</div>' +
+          '</div>' +
+        '</section>'
+      );
+    }
+
+    function renderAutoResolvedSection(screen, draft, readonly) {
+      const items = screen.autoResolved || [];
+      if (items.length === 0) return '';
+      const cards = items.map((item) => {
+        const st = draft.autoOverrides[item.id] || { overridden: false, overrideDecision: '', note: '' };
+        const pBadges = (item.principleIds || []).map((pid) => '<span class="badge badge-accent">' + escapeHtml(pid) + '</span>').join(' ');
+        const altChips = (item.alternatives || []).map((alt) => (
+          '<button type="button" class="btn btn-sm" data-auto-alt="' + escapeHtml(item.id) + '" data-alt-text="' + escapeHtml(alt) + '" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(alt) + '</button>'
+        )).join(' ');
+
+        return (
+          '<div class="auto-item ' + (st.overridden ? 'overridden' : '') + '">' +
+            '<div class="q-header" style="margin-bottom:6px">' +
+              '<div class="q-title-wrap"><span class="q-id">' + escapeHtml(item.id) + '</span><strong>' + escapeHtml(item.title) + '</strong> ' + pBadges + '</div>' +
+              '<button type="button" class="btn btn-sm" data-auto-toggle="' + escapeHtml(item.id) + '" ' + (readonly ? 'disabled' : '') + '>' +
+                (st.overridden ? '恢复自动决定' : '改判 / 覆盖') +
+              '</button>' +
+            '</div>' +
+            '<div style="font-size:13px;margin-bottom:4px"><strong>自动决定：</strong>' + escapeHtml(item.decision) + '</div>' +
+            '<div style="font-size:12.5px;color:var(--text-muted)"><strong>依据：</strong>' + escapeHtml(item.rationale || '') + '</div>' +
+            (st.overridden ? (
+              '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong);display:flex;flex-direction:column;gap:8px">' +
+                (altChips ? '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--text-muted)">备选快速填入：</span>' + altChips + '</div>' : '') +
+                '<div><label class="field-label">覆盖后的决定</label><input class="input" type="text" data-auto-decision="' + escapeHtml(item.id) + '" value="' + escapeHtml(st.overrideDecision) + '" placeholder="写明你想改成的方案" ' + (readonly ? 'disabled' : '') + ' /></div>' +
+                '<div><label class="field-label">为什么这里不适用该原则？（将用于完善原则的 Unless 边界）</label><textarea class="textarea" data-auto-note="' + escapeHtml(item.id) + '" placeholder="说明例外条件..." ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(st.note) + '</textarea></div>' +
+              '</div>'
+            ) : '') +
+          '</div>'
+        );
+      }).join('');
+
+      return (
+        '<section class="card" id="section-auto-resolved">' +
+          '<div class="q-header">' +
+            '<div class="q-title-wrap"><span class="badge badge-teal">已自动收敛 (' + items.length + ')</span><h2 class="q-title">按已验证原则自动处理的双向门决策</h2></div>' +
+          '</div>' +
+          '<p style="margin:0 0 12px;color:var(--text-muted);font-size:13px">以下条目属于局部可逆（双向门）决策且清晰命中项目既有原则，已默认自动定案以减少提问。如有例外，可随时点击右侧“改判 / 覆盖”。</p>' +
+          cards +
+        '</section>'
+      );
+    }
+
+    function renderReviewScreen(screen, draft, readonly) {
+      const actionMap = {
+        add: { label: '新增原则', cls: 'badge-green' },
+        promote: { label: '升级为已验证', cls: 'badge-accent' },
+        refine: { label: '修订边界 / 措辞', cls: 'badge-amber' },
+        retire: { label: '退休 / 废弃', cls: 'badge-red' },
+      };
+
+      const pCards = (screen.principles || []).map((p) => {
+        const st = draft.principles[p.id];
+        const act = actionMap[p.action] || { label: p.action, cls: 'badge-neutral' };
+        const evList = (p.evidence || []).map((e) => '<li>' + escapeHtml(e) + '</li>').join('');
+        const prevHtml = p.previous ? (
+          '<div class="diff-compare">' +
+            '<div>' +
+              '<div class="mini-list-title">修订前 (' + escapeHtml(p.previous.status || '') + ')</div>' +
+              '<div><strong>' + escapeHtml(p.previous.title || '') + '</strong></div>' +
+              '<div style="color:var(--text-muted);margin-top:4px">When: ' + escapeHtml(p.previous.when || '') + '</div>' +
+              '<div style="color:var(--text-muted)">Rule: ' + escapeHtml(p.previous.rule || '') + '</div>' +
+              '<div style="color:var(--text-muted)">Unless: ' + escapeHtml(p.previous.unless || '') + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="mini-list-title">修订后 (' + escapeHtml(st.status) + ')</div>' +
+              '<div><strong>' + escapeHtml(st.title) + '</strong></div>' +
+              '<div style="color:var(--text-muted);margin-top:4px">When: ' + escapeHtml(st.when) + '</div>' +
+              '<div style="color:var(--text-muted)">Rule: ' + escapeHtml(st.rule) + '</div>' +
+              '<div style="color:var(--text-muted)">Unless: ' + escapeHtml(st.unless) + '</div>' +
+            '</div>' +
+          '</div>'
+        ) : '';
+
+        return (
+          '<section class="review-card ' + (!st.accepted ? 'unchecked' : '') + '" id="section-p-' + escapeHtml(p.id) + '">' +
+            '<div class="q-header">' +
+              '<div class="q-title-wrap">' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">' +
+                  '<input type="checkbox" data-rev-p-check="' + escapeHtml(p.id) + '" ' + (st.accepted ? 'checked' : '') + ' ' + (readonly ? 'disabled' : '') + ' />' +
+                  '<span style="font-weight:600">确认写入</span>' +
+                '</label>' +
+                '<span class="q-id">' + escapeHtml(p.id) + '</span>' +
+                '<span class="badge ' + act.cls + '">' + escapeHtml(act.label) + '</span>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:8px">' +
+                '<span style="font-size:12px;color:var(--text-muted)">状态:</span>' +
+                '<select class="select" style="width:auto;padding:4px 8px" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="status" ' + (readonly ? 'disabled' : '') + '>' +
+                  '<option value="hypothesis" ' + (st.status === 'hypothesis' ? 'selected' : '') + '>hypothesis（观察假设 · 仅用于推荐）</option>' +
+                  '<option value="validated" ' + (st.status === 'validated' ? 'selected' : '') + '>validated（已验证 · 可自动收敛双向门）</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            prevHtml +
+            '<div class="form-grid">' +
+              '<div><label class="field-label">原则标题 (Title)</label><input class="input" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="title" value="' + escapeHtml(st.title) + '" ' + (readonly ? 'disabled' : '') + ' /></div>' +
+              '<div><label class="field-label">领域标签 (Domain)</label><input class="input" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="domain" value="' + escapeHtml(st.domain) + '" ' + (readonly ? 'disabled' : '') + ' /></div>' +
+              '<div><label class="field-label">适用情境 (When)</label><textarea class="textarea" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="when" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(st.when) + '</textarea></div>' +
+              '<div><label class="field-label">决策准则 (Rule)</label><textarea class="textarea" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="rule" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(st.rule) + '</textarea></div>' +
+              '<div><label class="field-label">接受的代价 (Trade-off)</label><textarea class="textarea" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="tradeoff" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(st.tradeoff) + '</textarea></div>' +
+              '<div><label class="field-label">例外边界 (Unless)</label><textarea class="textarea" data-rev-p-field="' + escapeHtml(p.id) + '" data-field="unless" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(st.unless) + '</textarea></div>' +
+            '</div>' +
+            (evList ? '<div style="margin-top:10px"><div class="mini-list-title">证据来源</div><ul class="mini-list">' + evList + '</ul></div>' : '') +
+          '</section>'
+        );
+      }).join('');
+
+      const adrCards = (screen.adrs || []).map((adr) => {
+        const st = draft.adrs[adr.filename];
+        const crit = adr.criteria || {};
+        return (
+          '<section class="review-card ' + (!st.accepted ? 'unchecked' : '') + '" id="section-adr-' + escapeHtml(adr.filename) + '">' +
+            '<div class="q-header">' +
+              '<div class="q-title-wrap">' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">' +
+                  '<input type="checkbox" data-rev-adr-check="' + escapeHtml(adr.filename) + '" ' + (st.accepted ? 'checked' : '') + ' ' + (readonly ? 'disabled' : '') + ' />' +
+                  '<span style="font-weight:600">创建 ADR</span>' +
+                '</label>' +
+                '<span class="q-id">' + escapeHtml(adr.filename) + '</span>' +
+                '<strong>' + escapeHtml(adr.title) + '</strong>' +
+              '</div>' +
+            '</div>' +
+            '<div class="principles-row">' +
+              (crit.hardToReverse ? '<span class="principle-chip"><strong>难逆转:</strong> ' + escapeHtml(crit.hardToReverse) + '</span>' : '') +
+              (crit.surprisingWithoutContext ? '<span class="principle-chip"><strong>无上下文易困惑:</strong> ' + escapeHtml(crit.surprisingWithoutContext) + '</span>' : '') +
+              (crit.realTradeoff ? '<span class="principle-chip"><strong>真实取舍:</strong> ' + escapeHtml(crit.realTradeoff) + '</span>' : '') +
+            '</div>' +
+            '<label class="field-label">ADR 内容预览与微调 (Markdown)</label>' +
+            '<textarea class="textarea mono" style="min-height:140px;font-size:12.5px" data-rev-adr-content="' + escapeHtml(adr.filename) + '" ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(st.content) + '</textarea>' +
+          '</section>'
+        );
+      }).join('');
+
+      return (
+        ((screen.principles || []).length ? '<h2 style="font-size:16px;margin:8px 0 12px">待确认的项目决策原则 (.agents/docs/DECISION-PRINCIPLES.md)</h2>' + pCards : '') +
+        ((screen.adrs || []).length ? '<h2 style="font-size:16px;margin:20px 0 12px">待确认的架构决策记录 (.agents/docs/adr/)</h2>' + adrCards : '') +
+        '<section class="card"><label class="field-label">补充说明（可选）</label>' +
+          '<textarea class="textarea" data-general-note="1" placeholder="给 Agent 的额外指令或修正意见..." ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(draft.generalNote) + '</textarea>' +
+        '</section>'
+      );
+    }
+
+    function updateHeaderAndNav(screen) {
+      const draft = getDraft(screen);
+      const readonly = isReadOnly(screen);
+      const submitted = Boolean(appState.session?.responses?.[screen.id]);
+
+      document.getElementById('headerTitle').textContent = appState.session?.title || screen.title || 'Grill with Docs';
+      document.getElementById('screenBadge').textContent = screen.kind === 'round'
+        ? ('Round ' + (screen.roundNumber || screen.id))
+        : '会话收尾确认';
+
+      const btnAcceptAll = document.getElementById('btnAcceptAll');
+      btnAcceptAll.style.display = screen.kind === 'round' && !readonly ? 'inline-flex' : 'none';
+
+      const btnSubmit = document.getElementById('btnSubmit');
+      if (screen.kind === 'round') {
+        const qs = screen.questions || [];
+        const answeredCount = qs.filter((q) => {
+          const a = draft.answers[q.id];
+          return a && (a.isCustom ? a.customText.trim().length > 0 : Boolean(a.choiceId));
+        }).length;
+        btnSubmit.textContent = submitted && !draft.editingSubmitted
+          ? '已提交 (' + answeredCount + '/' + qs.length + ')'
+          : '提交决策 (' + answeredCount + '/' + qs.length + ')';
+        btnSubmit.disabled = readonly;
+      } else {
+        const pAccepted = Object.values(draft.principles).filter((x) => x.accepted).length;
+        const aAccepted = Object.values(draft.adrs).filter((x) => x.accepted).length;
+        btnSubmit.textContent = '确认写入清单 (' + (pAccepted + aAccepted) + ')';
+        btnSubmit.disabled = readonly;
+      }
+
+      // Sidebar Nav
+      const navList = document.getElementById('navList');
+      if (screen.kind === 'round') {
+        document.getElementById('sidebarSectionLabel').textContent = '本轮 Frontier 问题';
+        const qItems = (screen.questions || []).map((q) => {
+          const a = draft.answers[q.id];
+          const done = a && (a.isCustom ? a.customText.trim().length > 0 : Boolean(a.choiceId));
+          const key = 'q-' + q.id;
+          const active = appState.activeNavKey === key;
+          const dotCls = q.reversibility === 'two-way' ? 'two-way' : 'one-way';
+          const tag = q.mode === 'fast-track' ? '快确' : q.mode === 'conflict' ? '冲突' : '对比';
+          return (
+            '<button type="button" class="nav-item ' + (active ? 'active' : '') + '" data-scroll-to="section-' + escapeHtml(q.id) + '" data-nav-key="' + escapeHtml(key) + '">' +
+              '<span class="nav-dot ' + dotCls + '"></span>' +
+              '<span class="nav-meta">' +
+                '<span class="nav-top"><span>' + escapeHtml(q.id) + ' · ' + tag + '</span>' + (done ? '<span class="nav-check">✓</span>' : '') + '</span>' +
+                '<div class="nav-title">' + escapeHtml(q.title) + '</div>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        const autoCount = (screen.autoResolved || []).length;
+        const overrideCount = Object.values(draft.autoOverrides).filter((x) => x.overridden).length;
+        const autoItem = autoCount > 0 ? (
+          '<button type="button" class="nav-item ' + (appState.activeNavKey === 'auto' ? 'active' : '') + '" data-scroll-to="section-auto-resolved" data-nav-key="auto">' +
+            '<span class="nav-dot two-way"></span>' +
+            '<span class="nav-meta">' +
+              '<span class="nav-top"><span>已自动收敛 (' + autoCount + ')</span>' + (overrideCount > 0 ? '<span class="badge badge-amber">改判 ' + overrideCount + '</span>' : '') + '</span>' +
+              '<div class="nav-title">双向门决策透明披露</div>' +
+            '</span>' +
+          '</button>'
+        ) : '';
+
+        navList.innerHTML = qItems + autoItem;
+      } else {
+        document.getElementById('sidebarSectionLabel').textContent = '待确认条目';
+        const pItems = (screen.principles || []).map((p) => {
+          const st = draft.principles[p.id];
+          return (
+            '<button type="button" class="nav-item" data-scroll-to="section-p-' + escapeHtml(p.id) + '" data-nav-key="p-' + escapeHtml(p.id) + '">' +
+              '<span class="nav-dot neutral"></span>' +
+              '<span class="nav-meta">' +
+                '<span class="nav-top"><span>' + escapeHtml(p.id) + ' (' + escapeHtml(p.action) + ')</span>' + (st?.accepted ? '<span class="nav-check">✓</span>' : '') + '</span>' +
+                '<div class="nav-title">' + escapeHtml(st?.title || p.title) + '</div>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+        const adrItems = (screen.adrs || []).map((a) => {
+          const st = draft.adrs[a.filename];
+          return (
+            '<button type="button" class="nav-item" data-scroll-to="section-adr-' + escapeHtml(a.filename) + '" data-nav-key="adr-' + escapeHtml(a.filename) + '">' +
+              '<span class="nav-dot one-way"></span>' +
+              '<span class="nav-meta">' +
+                '<span class="nav-top"><span>ADR</span>' + (st?.accepted ? '<span class="nav-check">✓</span>' : '') + '</span>' +
+                '<div class="nav-title">' + escapeHtml(a.title) + '</div>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+        navList.innerHTML = pItems + adrItems;
+      }
+
+      // History switcher
+      const screens = appState.session?.screens || [];
+      const historySec = document.getElementById('historySection');
+      if (screens.length > 1) {
+        historySec.style.display = 'block';
+        document.getElementById('historyList').innerHTML = screens.map((s) => {
+          const isCur = s.id === appState.session.currentId;
+          const isSel = s.id === screen.id;
+          const hasResp = Boolean(appState.session.responses?.[s.id]);
+          return (
+            '<button type="button" class="nav-item ' + (isSel ? 'active' : '') + '" data-switch-screen="' + escapeHtml(s.id) + '">' +
+              '<span class="nav-meta">' +
+                '<span class="nav-top"><span>' + escapeHtml(s.id) + (isCur ? ' (当前)' : '') + '</span>' + (hasResp ? '<span class="nav-check">✓</span>' : '') + '</span>' +
+                '<div class="nav-title">' + escapeHtml(s.title) + '</div>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+      } else {
+        historySec.style.display = 'none';
+      }
+    }
+
+    async function hydrateMermaidDiagrams() {
+      const boxes = Array.from(document.querySelectorAll('.mermaid-box[data-mermaid]'));
+      if (boxes.length === 0 || appState.mermaidFailed) return;
+
+      if (!appState.mermaidApi) {
+        try {
+          const mod = await Promise.race([
+            import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Mermaid load timeout')), 4000)),
+          ]);
+          const mermaid = mod.default || mod;
+          const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
+          mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+          appState.mermaidApi = mermaid;
+        } catch {
+          appState.mermaidFailed = true;
+          return;
+        }
+      } else {
+        const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
+        try {
+          appState.mermaidApi.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+        } catch {}
+      }
+
+      for (const box of boxes) {
+        const encoded = box.getAttribute('data-mermaid');
+        if (!encoded) continue;
+        const code = decodeURIComponent(encoded);
+        try {
+          appState.mermaidSeq += 1;
+          const renderId = 'gwd-mmd-' + appState.mermaidSeq;
+          const result = await appState.mermaidApi.render(renderId, code);
+          if (result && result.svg) {
+            box.innerHTML = sanitizeSvg(result.svg) || ('<pre class="mermaid-fallback">' + escapeHtml(code) + '</pre>');
+          }
+        } catch {
+          box.innerHTML = '<pre class="mermaid-fallback">' + escapeHtml(code) + '</pre>';
+        }
+      }
+    }
+
+    function renderMain() {
+      const screen = getActiveScreen();
+      const mainContent = document.getElementById('mainContent');
+      const banners = document.getElementById('statusBanners');
+
+      if (!screen) {
+        banners.innerHTML = '';
+        mainContent.innerHTML = '<div class="card"><strong>暂无待处理决策画面</strong><p style="color:var(--text-muted);margin:6px 0 0">等待 Agent 发布第一轮决策对比内容...</p></div>';
+        return;
+      }
+
+      const draft = getDraft(screen);
+      const readonly = isReadOnly(screen);
+      const isHistorical = screen.id !== appState.session?.currentId;
+      const submitted = Boolean(appState.session?.responses?.[screen.id]);
+
+      updateHeaderAndNav(screen);
+
+      let bannerHtml = '';
+      if (isHistorical) {
+        bannerHtml += (
+          '<div class="banner banner-readonly">' +
+            '<span>正在查看历史轮次（只读）：<strong>' + escapeHtml(screen.title) + '</strong></span>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-switch-screen="' + escapeHtml(appState.session.currentId) + '">返回当前轮次</button>' +
+          '</div>'
+        );
+      } else if (submitted && !draft.editingSubmitted) {
+        bannerHtml += (
+          '<div class="banner banner-success">' +
+            '<div><strong>已提交！</strong> 决策结果已直接保存。请切回对话告知 Agent「继续」（或在等待模式下它会自动读取）。</div>' +
+            '<button type="button" class="btn btn-sm" id="btnEnableReedit">修改并重新提交</button>' +
+          '</div>'
+        );
+      }
+      banners.innerHTML = bannerHtml;
+
+      let bodyHtml = (
+        '<div class="round-header">' +
+          '<h1>' + escapeHtml(screen.title) + '</h1>' +
+          (screen.subtitle ? '<div class="round-subtitle">' + escapeHtml(screen.subtitle) + '</div>' : '') +
+        '</div>'
+      );
+
+      if (screen.kind === 'round') {
+        bodyHtml += (screen.questions || []).map((q) => renderRoundQuestion(screen, q, draft, readonly)).join('');
+        bodyHtml += renderAutoResolvedSection(screen, draft, readonly);
+        bodyHtml += (
+          '<section class="card">' +
+            '<label class="field-label">本轮总体补充说明（可选）</label>' +
+            '<textarea class="textarea" data-general-note="1" placeholder="有跨问题约束或额外背景，可以在这里补充..." ' + (readonly ? 'disabled' : '') + '>' + escapeHtml(draft.generalNote) + '</textarea>' +
+          '</section>'
+        );
+      } else {
+        bodyHtml += renderReviewScreen(screen, draft, readonly);
+      }
+
+      mainContent.innerHTML = bodyHtml;
+      hydrateMermaidDiagrams();
+    }
+
+    function buildSubmissionPayload(screen) {
+      const draft = getDraft(screen);
+      if (screen.kind === 'round') {
+        return {
+          id: screen.id,
+          kind: 'round',
+          answers: (screen.questions || []).map((q) => {
+            const a = draft.answers[q.id] || { choiceId: '', isCustom: false, customText: '', note: '' };
+            return {
+              questionId: q.id,
+              choiceId: a.isCustom ? '' : a.choiceId,
+              isCustom: Boolean(a.isCustom),
+              customText: a.customText || '',
+              note: a.note || '',
+            };
+          }),
+          autoResolvedOverrides: (screen.autoResolved || []).map((item) => {
+            const o = draft.autoOverrides[item.id] || { overridden: false, overrideDecision: '', note: '' };
+            return {
+              id: item.id,
+              overridden: Boolean(o.overridden),
+              overrideDecision: o.overrideDecision || '',
+              note: o.note || '',
+            };
+          }),
+          generalNote: draft.generalNote || '',
+        };
+      }
+
+      return {
+        id: screen.id,
+        kind: 'review',
+        principles: (screen.principles || []).map((p) => {
+          const st = draft.principles[p.id];
+          return {
+            id: p.id,
+            action: p.action,
+            accepted: Boolean(st.accepted),
+            status: st.status,
+            title: st.title,
+            domain: st.domain,
+            when: st.when,
+            rule: st.rule,
+            tradeoff: st.tradeoff,
+            unless: st.unless,
+          };
+        }),
+        adrs: (screen.adrs || []).map((a) => {
+          const st = draft.adrs[a.filename];
+          return {
+            id: a.id || a.filename,
+            filename: a.filename,
+            accepted: Boolean(st.accepted),
+            content: st.content,
+          };
+        }),
+        generalNote: draft.generalNote || '',
+      };
+    }
+
+    function buildMarkdownSummary(screen) {
+      const payload = buildSubmissionPayload(screen);
+      const lines = ['## ' + screen.title + ' (' + screen.id + ')', ''];
+      if (payload.kind === 'round') {
+        for (const ans of payload.answers) {
+          const q = (screen.questions || []).find((x) => x.id === ans.questionId);
+          const opt = q?.options?.find((o) => o.id === ans.choiceId);
+          lines.push('### ' + ans.questionId + ': ' + (q?.title || ''));
+          if (ans.isCustom) {
+            lines.push('- **选择**: 自定义 / 混合方案 — ' + (ans.customText || '(未填写)'));
+          } else {
+            lines.push('- **选择**: ' + (opt ? opt.id + ' (' + opt.label + ')' : '(未选择)'));
+          }
+          if (ans.note) lines.push('- **理由/约束**: ' + ans.note);
+          lines.push('');
+        }
+        const overrides = payload.autoResolvedOverrides.filter((o) => o.overridden);
+        if (overrides.length > 0) {
+          lines.push('### 自动收敛项改判');
+          for (const ov of overrides) {
+            lines.push('- **' + ov.id + '**: ' + ov.overrideDecision + (ov.note ? '（原因：' + ov.note + '）' : ''));
+          }
+          lines.push('');
+        }
+      } else {
+        lines.push('### 决策原则确认');
+        for (const p of payload.principles) {
+          lines.push('- [' + (p.accepted ? 'x' : ' ') + '] **' + p.id + '** (' + p.action + ', ' + p.status + '): ' + p.title);
+          if (p.accepted) {
+            lines.push('  - When: ' + p.when);
+            lines.push('  - Rule: ' + p.rule);
+            lines.push('  - Unless: ' + p.unless);
+          }
+        }
+        if (payload.adrs.length > 0) {
+          lines.push('', '### ADR 确认');
+          for (const a of payload.adrs) {
+            lines.push('- [' + (a.accepted ? 'x' : ' ') + '] `' + a.filename + '`');
+          }
+        }
+      }
+      if (payload.generalNote) {
+        lines.push('### 补充说明', payload.generalNote);
+      }
+      return lines.join('\n');
+    }
+
+    async function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function submitCurrentScreen() {
+      const screen = getActiveScreen();
+      if (!screen || isReadOnly(screen)) return;
+      const draft = getDraft(screen);
+
+      if (screen.kind === 'round') {
+        const missing = (screen.questions || []).filter((q) => {
+          const a = draft.answers[q.id];
+          return !a || (a.isCustom ? a.customText.trim().length === 0 : !a.choiceId);
+        });
+        if (missing.length > 0) {
+          showToast('还有 ' + missing.length + ' 题未选择：' + missing.map((m) => m.id).join(', '));
+          const el = document.getElementById('section-' + missing[0].id);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+
+      const payload = buildSubmissionPayload(screen);
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || '提交失败');
+        }
+        draft.editingSubmitted = false;
+        saveDraft(screen);
+        await fetchState(true);
+        showToast('已提交！请切回对话让 Agent 继续');
+      } catch (err) {
+        showToast('提交失败: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function fetchState(preserveActiveScreen = false) {
+      const res = await fetch('/api/state', { cache: 'no-store' });
+      const data = await res.json();
+      const prevCurrentId = appState.session?.currentId;
+      appState.session = data;
+      if (!preserveActiveScreen || !appState.activeScreenId || prevCurrentId !== data.currentId) {
+        appState.activeScreenId = data.currentId;
+      }
+      renderMain();
+    }
+
+    function connectSse() {
+      const dot = document.getElementById('sseDot');
+      const label = document.getElementById('sseLabel');
+      const es = new EventSource('/api/events');
+
+      es.addEventListener('connected', () => {
+        dot.className = 'sse-dot connected';
+        label.textContent = '已连接';
+      });
+      es.addEventListener('screen-updated', async () => {
+        await fetchState(false);
+        showToast('Agent 已发布新内容');
+      });
+      es.addEventListener('response-saved', async () => {
+        await fetchState(true);
+      });
+      es.onerror = () => {
+        dot.className = 'sse-dot reconnecting';
+        label.textContent = '重连中';
+      };
+    }
+
+    function openLightbox(title, html) {
+      document.getElementById('lightboxTitle').textContent = title || '图表查看';
+      document.getElementById('lightboxBody').innerHTML = html;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
+      document.getElementById('lightboxBody').innerHTML = '';
+    }
+
+    function bindEvents() {
+      document.getElementById('btnSubmit').addEventListener('click', submitCurrentScreen);
+
+      document.getElementById('btnAcceptAll').addEventListener('click', () => {
+        const screen = getActiveScreen();
+        if (!screen || screen.kind !== 'round' || isReadOnly(screen)) return;
+        const draft = getDraft(screen);
+        for (const q of screen.questions || []) {
+          const rec = (q.options || []).find((o) => o.recommended) || q.options?.[0];
+          if (rec) {
+            draft.answers[q.id] = { ...(draft.answers[q.id] || {}), choiceId: rec.id, isCustom: false };
+          }
+        }
+        saveDraft(screen);
+        renderMain();
+        showToast('已全部选中推荐方案');
+      });
+
+      document.getElementById('btnCopyMd').addEventListener('click', async () => {
+        const screen = getActiveScreen();
+        if (!screen) return;
+        const md = buildMarkdownSummary(screen);
+        const ok = await copyTextFallback(md);
+        showToast(ok ? '已复制 Markdown 摘要到剪贴板' : '复制失败，请检查浏览器权限');
+      });
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeLightbox);
+      document.getElementById('lightboxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        const screen = getActiveScreen();
+
+        const enableReedit = target.closest('#btnEnableReedit');
+        if (enableReedit && screen) {
+          const draft = getDraft(screen);
+          draft.editingSubmitted = true;
+          renderMain();
+          return;
+        }
+
+        const switchBtn = target.closest('[data-switch-screen]');
+        if (switchBtn) {
+          appState.activeScreenId = switchBtn.getAttribute('data-switch-screen');
+          appState.activeNavKey = null;
+          renderMain();
+          return;
+        }
+
+        const navBtn = target.closest('[data-scroll-to]');
+        if (navBtn) {
+          appState.activeNavKey = navBtn.getAttribute('data-nav-key');
+          const el = document.getElementById(navBtn.getAttribute('data-scroll-to'));
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (screen) updateHeaderAndNav(screen);
+          return;
+        }
+
+        const deckBtn = target.closest('[data-deck-q]');
+        if (deckBtn) {
+          appState.deckModeByQ[deckBtn.getAttribute('data-deck-q')] = deckBtn.getAttribute('data-deck-mode');
+          renderMain();
+          return;
+        }
+
+        const optBtn = target.closest('[data-opt-q]');
+        if (optBtn) {
+          appState.activeOptByQ[optBtn.getAttribute('data-opt-q')] = optBtn.getAttribute('data-opt-id');
+          renderMain();
+          return;
+        }
+
+        const autoToggle = target.closest('[data-auto-toggle]');
+        if (autoToggle && screen && !isReadOnly(screen)) {
+          const aid = autoToggle.getAttribute('data-auto-toggle');
+          const draft = getDraft(screen);
+          const cur = draft.autoOverrides[aid] || { overridden: false, overrideDecision: '', note: '' };
+          draft.autoOverrides[aid] = { ...cur, overridden: !cur.overridden };
+          saveDraft(screen);
+          renderMain();
+          return;
+        }
+
+        const altBtn = target.closest('[data-auto-alt]');
+        if (altBtn && screen && !isReadOnly(screen)) {
+          const aid = altBtn.getAttribute('data-auto-alt');
+          const text = altBtn.getAttribute('data-alt-text') || '';
+          const draft = getDraft(screen);
+          draft.autoOverrides[aid] = { ...(draft.autoOverrides[aid] || { overridden: true, note: '' }), overridden: true, overrideDecision: text };
+          saveDraft(screen);
+          renderMain();
+          return;
+        }
+
+        const zoomBox = target.closest('.mermaid-box, .svg-box');
+        if (zoomBox) {
+          const svg = zoomBox.querySelector('svg');
+          if (svg) {
+            openLightbox(zoomBox.getAttribute('data-zoom-title') || '图表放大', svg.outerHTML);
+          }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const target = e.target;
+        const screen = getActiveScreen();
+        if (!screen || isReadOnly(screen)) return;
+        const draft = getDraft(screen);
+
+        if (target.matches('[data-q-choice]')) {
+          const qid = target.getAttribute('data-q-choice');
+          const val = target.value;
+          const prev = draft.answers[qid] || { choiceId: '', isCustom: false, customText: '', note: '' };
+          if (val === '__custom__') {
+            draft.answers[qid] = { ...prev, isCustom: true, choiceId: '' };
+          } else {
+            draft.answers[qid] = { ...prev, isCustom: false, choiceId: val };
+            appState.activeOptByQ[qid] = val;
+          }
+          saveDraft(screen);
+          renderMain();
+          return;
+        }
+
+        if (target.matches('[data-rev-p-check]')) {
+          const pid = target.getAttribute('data-rev-p-check');
+          draft.principles[pid].accepted = target.checked;
+          saveDraft(screen);
+          renderMain();
+          return;
+        }
+
+        if (target.matches('[data-rev-adr-check]')) {
+          const fname = target.getAttribute('data-rev-adr-check');
+          draft.adrs[fname].accepted = target.checked;
+          saveDraft(screen);
+          renderMain();
+          return;
+        }
+
+        if (target.matches('select[data-rev-p-field]')) {
+          const pid = target.getAttribute('data-rev-p-field');
+          const field = target.getAttribute('data-field');
+          draft.principles[pid][field] = target.value;
+          saveDraft(screen);
+          renderMain();
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        const target = e.target;
+        const screen = getActiveScreen();
+        if (!screen || isReadOnly(screen)) return;
+        const draft = getDraft(screen);
+
+        if (target.matches('[data-q-custom]')) {
+          const qid = target.getAttribute('data-q-custom');
+          draft.answers[qid] = { ...(draft.answers[qid] || {}), customText: target.value };
+          saveDraft(screen);
+          updateHeaderAndNav(screen);
+          return;
+        }
+        if (target.matches('[data-q-note]')) {
+          const qid = target.getAttribute('data-q-note');
+          draft.answers[qid] = { ...(draft.answers[qid] || {}), note: target.value };
+          saveDraft(screen);
+          return;
+        }
+        if (target.matches('[data-auto-decision]')) {
+          const aid = target.getAttribute('data-auto-decision');
+          draft.autoOverrides[aid] = { ...(draft.autoOverrides[aid] || {}), overrideDecision: target.value };
+          saveDraft(screen);
+          return;
+        }
+        if (target.matches('[data-auto-note]')) {
+          const aid = target.getAttribute('data-auto-note');
+          draft.autoOverrides[aid] = { ...(draft.autoOverrides[aid] || {}), note: target.value };
+          saveDraft(screen);
+          return;
+        }
+        if (target.matches('[data-general-note]')) {
+          draft.generalNote = target.value;
+          saveDraft(screen);
+          return;
+        }
+        if (target.matches('[data-rev-p-field]')) {
+          const pid = target.getAttribute('data-rev-p-field');
+          const field = target.getAttribute('data-field');
+          draft.principles[pid][field] = target.value;
+          saveDraft(screen);
+          return;
+        }
+        if (target.matches('[data-rev-adr-content]')) {
+          const fname = target.getAttribute('data-rev-adr-content');
+          draft.adrs[fname].content = target.value;
+          saveDraft(screen);
+        }
+      });
+    }
+
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      initTheme();
+      bindEvents();
+      fetchState(false)
+        .then(() => connectSse())
+        .catch(() => {
+          document.getElementById('sseDot').className = 'sse-dot offline';
+          document.getElementById('sseLabel').textContent = '加载失败';
+        });
+    }
+  </script>
+</body>
+</html>
