@@ -14,6 +14,8 @@ Create the `.agents/docs/adr/` directory lazily: only when the first ADR is need
 
 That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why*, not in filling out sections.
 
+> **ADRs vs. Decision Principles**: ADRs record a *specific* hard-to-reverse decision (and may note e.g. `Aligned with P01` or `Exception to P01`), whereas reusable cross-feature decision heuristics belong in `.agents/docs/DECISION-PRINCIPLES.md` (see [PRINCIPLES-FORMAT.md](./PRINCIPLES-FORMAT.md)).
+
 ## Optional sections
 
 Only include these when they add genuine value. Most ADRs won't need them.

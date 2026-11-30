@@ -1,54 +1,65 @@
 ---
 name: grill-with-docs
-description: Grill a plan or design relentlessly while writing its glossary and ADRs. Use when the user wants to stress-test a plan or decision or says 'grill', when sharpening domain terminology, or when writing or editing .agents/docs/GLOSSARY.md or an ADR.
+description: A relentless interview to sharpen a plan or design with a live visual Before/After comparison board, while distilling project-scoped decision principles (so fewer questions are needed over time) alongside a domain glossary and ADRs.
 ---
 
 # Grill with Docs
 
-Interview the user relentlessly until you reach a shared understanding, while actively building and sharpening the project's domain model: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise.
+Interview the user relentlessly until you reach a shared understanding, while sharpening the project's domain model, presenting visual before-vs-after option comparisons on a local web board, and distilling reusable project decision logic so future rounds require progressively fewer questions.
 
-## Grilling
+## Before starting
 
-Map the plan as a **design tree**: every decision branches into the decisions that hang off it.
+1. Silently check if `.agents/docs/GLOSSARY.md`, `.agents/docs/DECISION-PRINCIPLES.md`, or `.agents/docs/adr/` already exist in the project root, and read them if present.
+2. Create files **lazily**: never create `.agents/docs/GLOSSARY.md`, `.agents/docs/DECISION-PRINCIPLES.md`, or `.agents/docs/adr/` until something belongs in them (and never write `.agents/docs/DECISION-PRINCIPLES.md` without end-of-session user confirmation).
+3. Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, code paths, schemas, tools), dispatch a sub-agent with a fresh context window to find it so every `before` (As-Is) view reflects repository truth. Don't block on unrelated exploration: ask the settled parts of the frontier now while downstream questions wait.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+## Grilling & Progressive Autonomy
 
-Format a round like so:
+Map the plan as a **design tree**: every decision branches into the decisions that hang off it. Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled.
 
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+### 1. Route each frontier node by Reversibility × Principle Match
 
-➡️ <your recommended answer>
+Match each frontier question against `.agents/docs/DECISION-PRINCIPLES.md` using the 3-tier protocol in [PRINCIPLES-FORMAT.md](./PRINCIPLES-FORMAT.md):
 
----
+1. **Auto-Resolve (`autoResolved[]`)**: **Two-Way Door** (local, cheap to reverse) + matches `validated` principle(s) with **no conflict** → resolve automatically, omit from main questions, and disclose transparently in the board's Auto-Resolved section with 1-click override.
+2. **Fast-Track Confirm (`mode: "fast-track"`)**: **One-Way Door** (irreversible: schema, public contract, architecture boundary, high lock-in) + matches `validated` principle(s) with **no conflict** → keep in frontier with the aligned recommendation pre-selected and tagged `[Pxx]`.
+3. **Full Visual Comparison (`mode: "full"` | `"conflict"`)**: New area, only `hypothesis` match, or **conflicting principles** → show the full Before/After & multi-option visual comparison (highlighting conflicts explicitly when `mode: "conflict"`).
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+> Never treat a `hypothesis` principle as permission to auto-resolve. Only `validated` principles can converge Two-Way Door items.
 
-➡️ <your recommended answer>
-```
+### 2. Choose Browser Board vs. Inline Chat
 
-Word each question so "yes" accepts your recommended answer. When a question has multiple options, compare their pros and cons in a table.
+Use the directory containing this `SKILL.md` as `<skill-dir>`.
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+- **Default to the Visual Decision Board** (`<skill-dir>/scripts/board.mjs` + [BOARD-SCHEMA.md](./BOARD-SCHEMA.md)) for any round involving structural/architectural changes, Before-vs-After code/flow diffs, multi-option trade-offs, or ≥ 2 frontier questions.
+- **Fallback to concise inline chat** only when a round is a single trivial wording/scope clarification, or if Node / a browser is unavailable.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+### 3. Visual Comparison Standards
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+- Whenever modifying existing code or behavior, **ALWAYS** populate `before` (As-Is) grounded in actual codebase inspection, and list concrete `changesFromBefore` (`add` / `modify` / `remove`) on every option.
+- For greenfield features with no prior implementation, omit `before` and compare candidate options side-by-side.
+- Prefer `"diff"` / `"code"` visuals for concrete API/schema/skeleton deltas and compact `"mermaid"` / `"svg"` diagrams (≤ 8–10 nodes) for flows, topologies, and state transitions.
 
-## File structure
+### 4. Board Lifecycle Commands
 
-```
-/
-├── .agents/
-│   └── docs/
-│       ├── GLOSSARY.md
-│       └── adr/
-│           ├── 0001-event-sourced-orders.md
-│           └── 0002-postgres-for-write-model.md
-└── cmd/, internal/
-```
+Keep all temporary board state in the OS temp directory — **never** inside the project repository.
 
-Create files lazily: only when you have something to write. If no `.agents/docs/GLOSSARY.md` exists, create one when the first term is resolved. If no `.agents/docs/adr/` exists, create it when the first ADR is needed.
+1. Initialize once per session:
+   ```bash
+   node <skill-dir>/scripts/board.mjs init --project <repo-slug>
+   ```
+2. Write the round JSON matching [BOARD-SCHEMA.md](./BOARD-SCHEMA.md) to `<sessionDir>/round-N.json` (or pipe via stdin `--file -`) and publish:
+   ```bash
+   node <skill-dir>/scripts/board.mjs publish --session <sessionDir> --file <sessionDir>/round-1.json --auto-start --open
+   ```
+3. Reply to the user with the board URL and a compact 2–4 line summary (frontier question count, auto-resolved count, and any principle conflicts), then wait for their turn.
+4. When the user responds (after submitting on the board or replying in chat), read their board submission:
+   ```bash
+   node <skill-dir>/scripts/board.mjs read --session <sessionDir> --id <round-id>
+   ```
+   Merge the structured board response with any follow-up notes in chat (**chat corrections take precedence**).
+
+Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock downstream questions. Recompute the frontier and publish the next round.
 
 ## During the session
 
@@ -74,12 +85,43 @@ When a term is resolved, update `.agents/docs/GLOSSARY.md` right there. Don't ba
 
 `GLOSSARY.md` should be totally devoid of implementation details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
 
-### Offer ADRs sparingly
+### Distill Decision Logic (In-Memory Scratchpad)
 
-Only offer to create an ADR when all three are true:
+After reading each round's choices, custom mixes, `autoResolved` overrides, and rationale notes, analyze **why** the user chose as they did and queue candidate principle updates in memory:
 
-1. **Hard to reverse**: the cost of changing your mind later is meaningful
-2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
-3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+- **New recurring judgment** (passes the Abstraction Test in [PRINCIPLES-FORMAT.md](./PRINCIPLES-FORMAT.md)) → draft as **`add`** (`hypothesis`, evidence: 1).
+- **Consistent alignment** with an existing `hypothesis` principle → draft as **`promote`** to `validated` (evidence +1).
+- **Override of a recommendation or `autoResolved` item** → highest-value signal; extract the exception boundary and draft as **`refine`** (`When` / `Unless` update) or **`retire`**.
 
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+**CRITICAL**: Do **NOT** write to `.agents/docs/DECISION-PRINCIPLES.md` mid-session. Keep candidate principle changes in your scratchpad until the user confirms them at the end of the session.
+
+## End of session: Consolidate, Confirm, Persist, Cleanup
+
+The grilling interview is done when the frontier is empty and nothing is left silently assumed. Before acting on the design:
+
+1. **Consolidate principles**: Deduplicate candidate principles against existing `.agents/docs/DECISION-PRINCIPLES.md`, resolve contradictions, keep within the lean cap in [PRINCIPLES-FORMAT.md](./PRINCIPLES-FORMAT.md).
+2. **Filter ADRs sparingly**: Only propose an ADR when all three are true (see [ADR-FORMAT.md](./ADR-FORMAT.md)):
+   1. **Hard to reverse**: the cost of changing your mind later is meaningful
+   2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
+   3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+3. **User confirmation gate**: If any principle updates or ADRs are proposed, publish a `kind: "review"` screen to the same live board (`board.mjs publish ...`) — or ask inline if no board was used — so the user can check/uncheck items, toggle `hypothesis`/`validated`, and edit wording before disk writes.
+4. **Persist confirmed artifacts**: Read the review response (`board.mjs read ...`) and write **only** user-confirmed entries to `.agents/docs/DECISION-PRINCIPLES.md` and `.agents/docs/adr/`.
+5. **Cleanup**: Stop the local board server once confirmation is complete:
+   ```bash
+   node <skill-dir>/scripts/board.mjs stop --session <sessionDir>
+   ```
+6. Do not start implementing code until the user confirms you have reached a shared understanding.
+
+## File structure
+
+```
+/
+├── .agents/
+│   └── docs/
+│       ├── GLOSSARY.md
+│       ├── DECISION-PRINCIPLES.md
+│       └── adr/
+│           ├── 0001-event-sourced-orders.md
+│           └── 0002-postgres-for-write-model.md
+└── cmd/, internal/
+```
